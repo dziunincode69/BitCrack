@@ -288,3 +288,7 @@ __pycache__/
 # tools/
 
 TestData/
+
+# Local CMake builds and CUDA validation output
+/build*/
+/verification/
