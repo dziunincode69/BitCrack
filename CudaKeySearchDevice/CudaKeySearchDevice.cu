@@ -14,6 +14,7 @@
 #include "CudaHashLookup.cuh"
 #include "CudaAtomicList.cuh"
 #include "CudaDeviceKeys.cuh"
+#include "cudabridge.h"
 
 __constant__ unsigned int _INC_X[8];
 
@@ -137,7 +138,8 @@ __device__ void setResultFound(int idx, bool compressed, unsigned int x[8], unsi
     atomicListAdd(&r, sizeof(r));
 }
 
-__device__ void doIteration(int pointsPerThread, int compression)
+template<int compression>
+__device__ void doIteration(int pointsPerThread)
 {
     unsigned int *chain = _CHAIN[0];
     unsigned int *xPtr = ec::getXPtr();
@@ -190,7 +192,8 @@ __device__ void doIteration(int pointsPerThread, int compression)
     }
 }
 
-__device__ void doIterationWithDouble(int pointsPerThread, int compression)
+template<int compression>
+__device__ void doIterationWithDouble(int pointsPerThread)
 {
     unsigned int *chain = _CHAIN[0];
     unsigned int *xPtr = ec::getXPtr();
@@ -250,12 +253,44 @@ __device__ void doIterationWithDouble(int pointsPerThread, int compression)
 /**
 * Performs a single iteration
 */
-__global__ void keyFinderKernel(int points, int compression)
+template<int compression>
+__global__ void keyFinderKernel(int points)
 {
-    doIteration(points, compression);
+    doIteration<compression>(points);
 }
 
-__global__ void keyFinderKernelWithDouble(int points, int compression)
+template<int compression>
+__global__ void keyFinderKernelWithDouble(int points)
 {
-    doIterationWithDouble(points, compression);
+    doIterationWithDouble<compression>(points);
+}
+
+template<int compression>
+static void launchKeyFinderKernel(int blocks, int threads, int points, bool useDouble)
+{
+    if(useDouble) {
+        keyFinderKernelWithDouble<compression><<<blocks, threads>>>(points);
+    } else {
+        keyFinderKernel<compression><<<blocks, threads>>>(points);
+    }
+}
+
+void callKeyFinderKernel(int blocks, int threads, int points, bool useDouble, int compression)
+{
+    // Resolve the compression mode once on the host so each kernel only carries
+    // the hashing paths it uses, reducing register pressure in the inner loop.
+    switch(compression) {
+    case PointCompressionType::COMPRESSED:
+        launchKeyFinderKernel<PointCompressionType::COMPRESSED>(blocks, threads, points, useDouble);
+        break;
+    case PointCompressionType::UNCOMPRESSED:
+        launchKeyFinderKernel<PointCompressionType::UNCOMPRESSED>(blocks, threads, points, useDouble);
+        break;
+    case PointCompressionType::BOTH:
+        launchKeyFinderKernel<PointCompressionType::BOTH>(blocks, threads, points, useDouble);
+        break;
+    default:
+        throw cuda::CudaException(cudaErrorInvalidValue);
+    }
+    waitForKernel();
 }
