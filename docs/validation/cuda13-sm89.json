@@ -1,0 +1,37 @@
+[
+  {
+    "case": "low_compressed",
+    "verified_keys": 7,
+    "passed": true
+  },
+  {
+    "case": "low_uncompressed",
+    "verified_keys": 6,
+    "passed": true
+  },
+  {
+    "case": "both",
+    "verified_keys": 4,
+    "passed": true
+  },
+  {
+    "case": "offset_70bit",
+    "verified_keys": 5,
+    "passed": true
+  },
+  {
+    "case": "carry_64bit",
+    "verified_keys": 5,
+    "passed": true
+  },
+  {
+    "case": "stride_three",
+    "verified_keys": 5,
+    "passed": true
+  },
+  {
+    "case": "bloom_to_constant",
+    "verified_keys": 18,
+    "passed": true
+  }
+]

@@ -1,5 +1,11 @@
 # BitCrack
 
+This fork adds a CMake/Ninja build tested with CUDA 13.0 on an RTX 4070 Ti SUPER,
+compression-specific CUDA kernels, a bloom-filter fix, and reproducible GPU
+validation tools. See the [CUDA 13 / Ada change report](docs/cuda13-ada.md) for
+build instructions, implementation details, test results, and benchmark limits.
+The [changelog](CHANGELOG.md) records changes relative to upstream.
+
 A tool for brute-forcing Bitcoin private keys. The main purpose of this project is to contribute to the effort of solving the [Bitcoin puzzle transaction](https://blockchain.info/tx/08389f34c98c606322740c0be6a7125d9860bb8d5cb182c02f98461e5fa6cd15): A transaction with 32 addresses that become increasingly difficult to crack.
 
 
